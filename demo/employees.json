@@ -1,0 +1,19 @@
+[
+  {
+    "id": 1,
+    "name": "demo",
+    "employee_id": "DTM001",
+    "pf": "PF12345",
+    "pan": "ABCDE1234F",
+    "bank": "Demo Bank",
+    "account": "1234567890",
+    "branch": "Chennai",
+    "designation": "Software Engineer",
+    "department": "Product",
+    "email": "akumar@demotm.com",
+    "phone": "+91-9876543210",
+    "custom_attrs": {
+      "Alternate Phone": "+91-9000000000"
+    }
+  }
+]

@@ -1,0 +1,39 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>demoTm - Payslip Generator</title>
+  <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+  <div class="container">
+    <h1>{{ company.name }} - Payslip Generator</h1>
+    <h3>Employees</h3>
+    <table border="1" cellpadding="6">
+      <tr><th>ID</th><th>Name</th><th>Emp ID</th><th>Bank</th><th>Action</th></tr>
+      {% for e in employees %}
+      <tr>
+        <td>{{ e.id }}</td>
+        <td>{{ e.name }}</td>
+        <td>{{ e.employee_id }}</td>
+        <td>{{ e.bank }}</td>
+        <td><a href="{{ url_for('generate', emp_id=e.id) }}">Generate Payslip</a></td>
+      </tr>
+      {% endfor %}
+    </table>
+
+    <h3>Add New Employee</h3>
+    <form method="post" action="{{ url_for('add_employee') }}">
+      <label>Name</label><input name="name" required><br>
+      <label>Employee ID</label><input name="employee_id" required><br>
+      <label>PF No</label><input name="pf"><br>
+      <label>PAN</label><input name="pan"><br>
+      <label>Bank</label><input name="bank"><br>
+      <label>Account</label><input name="account"><br>
+      <label>Branch</label><input name="branch"><br>
+      <label>Designation</label><input name="designation"><br>
+      <button type="submit">Add Employee</button>
+    </form>
+  </div>
+</body>
+</html>

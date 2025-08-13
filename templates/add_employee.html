@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block body %}
+  <h4>Add Employee</h4>
+  <form method="post">
+    <div class="row">
+      <div class="col-md-6 mb-2">
+        <input class="form-control" name="emp_name" placeholder="Employee Name" required>
+      </div>
+      <div class="col-md-6 mb-2">
+        <input class="form-control" name="emp_code" placeholder="Employee Code" required>
+      </div>
+      <div class="col-md-4 mb-2"><input class="form-control" name="pan" placeholder="PAN"></div>
+      <div class="col-md-4 mb-2"><input class="form-control" name="pf_no" placeholder="PF No"></div>
+      <div class="col-md-4 mb-2"><input class="form-control" name="bank_name" placeholder="Bank Name"></div>
+      <div class="col-md-6 mb-2"><input class="form-control" name="bank_acc" placeholder="Bank Account"></div>
+      <div class="col-md-6 mb-2"><input class="form-control" name="designation" placeholder="Designation"></div>
+
+      <div class="col-md-3 mb-2"><input class="form-control" name="basic" placeholder="Basic (monthly)" type="number" step="0.01" value="0"></div>
+      <div class="col-md-3 mb-2"><input class="form-control" name="hra" placeholder="HRA" type="number" step="0.01" value="0"></div>
+      <div class="col-md-3 mb-2"><input class="form-control" name="special_pay" placeholder="Special Pay" type="number" step="0.01" value="0"></div>
+      <div class="col-md-3 mb-2"><input class="form-control" name="travel_allowance" placeholder="Travel Allowance" type="number" step="0.01" value="0"></div>
+    </div>
+    <button class="btn btn-primary mt-2">Add Employee</button>
+  </form>
+{% endblock %}

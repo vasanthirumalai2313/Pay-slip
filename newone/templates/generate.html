@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Generate Payslip - {{ employee.name }}</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link href="https://fonts.googleapis.com/css2?family=Exo+2:wght@400;600;700&display=swap" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+<div class="container my-4">
+  <div class="card shadow-sm">
+    <div class="card-body">
+      <div class="d-flex align-items-center mb-3">
+        {% if company.logo_path and (company.logo_path|length) %}
+          <img src="/{{ company.logo_path }}" alt="logo" style="height:52px; object-fit:contain;" class="me-3">
+        {% endif %}
+        <div>
+          <h5 class="mb-0">{{ company.name }} - Generate Payslip</h5>
+          <small class="text-muted">{{ employee.name }} • {{ employee.employee_id }}</small>
+        </div>
+      </div>
+
+      <form method="post">
+        <div class="row g-2">
+          <div class="col-md-6">
+            <label class="form-label">Pay Period</label>
+            <input class="form-control" name="pay_period" placeholder="e.g., August 2025">
+          </div>
+          <div class="col-md-6">
+            <label class="form-label">Pay Date</label>
+            <input class="form-control" name="pay_date" placeholder="dd/mm/yyyy">
+          </div>
+        </div>
+
+        <div class="row g-2 mt-3">
+          <div class="col-md-3"><label class="form-label">Paid Days</label><input class="form-control" name="paid_days" value="30"></div>
+          <div class="col-md-3"><label class="form-label">LOP Days</label><input class="form-control" name="lop_days" value="0"></div>
+          <div class="col-md-6"><label class="form-label">Bank</label><input class="form-control" name="bank" value="{{ employee.bank }}"></div>
+        </div>
+
+        <hr>
+        <div class="d-flex justify-content-between align-items-center">
+          <h6>Earnings</h6>
+          <div>
+            <button type="button" class="btn btn-outline-primary btn-sm" id="add-earn">Add</button>
+            <button type="button" class="btn btn-outline-secondary btn-sm" id="clear-earn">Clear</button>
+          </div>
+        </div>
+
+        <div id="earnings-area" class="mt-2">
+          <!-- default rows -->
+          <div class="row g-2 mb-2 earn-row">
+            <div class="col-md-8"><input class="form-control" name="earn_key[]" placeholder="Earning name" value="Basic"></div>
+            <div class="col-md-3"><input class="form-control" name="earn_val[]" placeholder="Amount" value="15000"></div>
+            <div class="col-md-1"><button type="button" class="btn btn-danger btn-sm remove-earn">-</button></div>
+          </div>
+          <div class="row g-2 mb-2 earn-row">
+            <div class="col-md-8"><input class="form-control" name="earn_key[]" placeholder="Earning name" value="HRA"></div>
+            <div class="col-md-3"><input class="form-control" name="earn_val[]" placeholder="Amount" value="2000"></div>
+            <div class="col-md-1"><button type="button" class="btn btn-danger btn-sm remove-earn">-</button></div>
+          </div>
+        </div>
+
+        <hr>
+        <div class="d-flex justify-content-between align-items-center">
+          <h6>Deductions</h6>
+          <div>
+            <button type="button" class="btn btn-outline-primary btn-sm" id="add-ded">Add</button>
+            <button type="button" class="btn btn-outline-secondary btn-sm" id="clear-ded">Clear</button>
+          </div>
+        </div>
+
+        <div id="deductions-area" class="mt-2">
+          <div class="row g-2 mb-2 ded-row">
+            <div class="col-md-8"><input class="form-control" name="ded_key[]" placeholder="Deduction name" value="Income Tax"></div>
+            <div class="col-md-3"><input class="form-control" name="ded_val[]" placeholder="Amount" value="0"></div>
+            <div class="col-md-1"><button type="button" class="btn btn-danger btn-sm remove-ded">-</button></div>
+          </div>
+        </div>
+
+        <div class="mt-4">
+          <button class="btn btn-primary">Generate PDF</button>
+          <a class="btn btn-secondary ms-2" href="{{ url_for('index') }}">Back</a>
+        </div>
+      </form>
+
+    </div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+  // Earnings dynamic
+  const earningsArea = document.getElementById('earnings-area')
+  document.getElementById('add-earn').addEventListener('click', ()=> {
+    const div = document.createElement('div')
+    div.className = 'row g-2 mb-2 earn-row'
+    div.innerHTML = `
+      <div class="col-md-8"><input class="form-control" name="earn_key[]" placeholder="Earning name"></div>
+      <div class="col-md-3"><input class="form-control" name="earn_val[]" placeholder="Amount"></div>
+      <div class="col-md-1"><button type="button" class="btn btn-danger btn-sm remove-earn">-</button></div>
+    `
+    earningsArea.appendChild(div)
+    div.querySelector('.remove-earn').addEventListener('click', ()=> div.remove())
+  })
+  document.querySelectorAll('.remove-earn').forEach(b=> b.addEventListener('click', (e)=> e.target.closest('.earn-row').remove()))
+  document.getElementById('clear-earn').addEventListener('click', ()=> earningsArea.innerHTML = '')
+
+  // Deductions dynamic
+  const dedArea = document.getElementById('deductions-area')
+  document.getElementById('add-ded').addEventListener('click', ()=> {
+    const div = document.createElement('div')
+    div.className = 'row g-2 mb-2 ded-row'
+    div.innerHTML = `
+      <div class="col-md-8"><input class="form-control" name="ded_key[]" placeholder="Deduction name"></div>
+      <div class="col-md-3"><input class="form-control" name="ded_val[]" placeholder="Amount"></div>
+      <div class="col-md-1"><button type="button" class="btn btn-danger btn-sm remove-ded">-</button></div>
+    `
+    dedArea.appendChild(div)
+    div.querySelector('.remove-ded').addEventListener('click', ()=> div.remove())
+  })
+  document.querySelectorAll('.remove-ded').forEach(b=> b.addEventListener('click', (e)=> e.target.closest('.ded-row').remove()))
+  document.getElementById('clear-ded').addEventListener('click', ()=> dedArea.innerHTML = '')
+</script>
+</body>
+</html>

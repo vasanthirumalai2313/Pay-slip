@@ -1,0 +1,4 @@
+body { font-family: 'Exo 2', system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial; }
+.container { max-width:1200px; }
+.card { border-radius:10px; }
+.table thead th { font-weight:600; }

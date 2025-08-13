@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>{{ company.name }} - Payslip Generator</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link href="https://fonts.googleapis.com/css2?family=Exo+2:wght@400;600;700&display=swap" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+<nav class="navbar navbar-expand-lg navbar-light bg-white border-bottom">
+  <div class="container">
+    <a class="navbar-brand d-flex align-items-center" href="/">
+      {% if logo_exists %}
+        <img src="/{{ company.logo_path }}" alt="logo" class="me-2" style="height:44px; object-fit:contain;">
+      {% endif %}
+      <div>
+        <div class="fw-bold">{{ company.name }}</div>
+        <small class="text-muted">{{ company.location }} • {{ company.phone }}</small>
+      </div>
+    </a>
+  </div>
+</nav>
+
+<div class="container my-4">
+  {% with messages = get_flashed_messages() %}
+    {% if messages %}
+      <div class="mb-3">
+        {% for m in messages %}
+          <div class="alert alert-info">{{ m }}</div>
+        {% endfor %}
+      </div>
+    {% endif %}
+  {% endwith %}
+
+  <div class="row g-4">
+    <div class="col-lg-7">
+      <div class="card shadow-sm">
+        <div class="card-body">
+          <h5 class="card-title">Employees</h5>
+          <table class="table table-hover table-sm">
+            <thead><tr><th>ID</th><th>Name</th><th>Emp ID</th><th>Phone</th><th>Action</th></tr></thead>
+            <tbody>
+              {% for e in employees %}
+              <tr>
+                <td>{{ e.id }}</td>
+                <td>{{ e.name }}</td>
+                <td>{{ e.employee_id }}</td>
+                <td>{{ e.phone }}</td>
+                <td><a class="btn btn-sm btn-primary" href="{{ url_for('generate', emp_id=e.id) }}">Generate</a></td>
+              </tr>
+              {% endfor %}
+              {% if employees|length == 0 %}
+              <tr><td colspan="5" class="text-muted">No employees yet — add one below.</td></tr>
+              {% endif %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card mt-3 shadow-sm">
+        <div class="card-body">
+          <h5 class="card-title">Add New Employee</h5>
+          <form method="post" action="{{ url_for('add_employee') }}">
+            <div class="row g-2">
+              <div class="col-md-6"><input class="form-control" name="name" placeholder="Name" required></div>
+              <div class="col-md-6"><input class="form-control" name="employee_id" placeholder="Employee ID" required></div>
+              <div class="col-md-4"><input class="form-control" name="designation" placeholder="Designation"></div>
+              <div class="col-md-4"><input class="form-control" name="department" placeholder="Department"></div>
+              <div class="col-md-4"><input class="form-control" name="pf" placeholder="PF No"></div>
+              <div class="col-md-4"><input class="form-control" name="pan" placeholder="PAN"></div>
+              <div class="col-md-4"><input class="form-control" name="email" placeholder="Email"></div>
+              <div class="col-md-4"><input class="form-control" name="phone" placeholder="Phone"></div>
+              <div class="col-md-4"><input class="form-control" name="bank" placeholder="Bank"></div>
+              <div class="col-md-6"><input class="form-control" name="account" placeholder="Account"></div>
+              <div class="col-md-6"><input class="form-control" name="branch" placeholder="Branch"></div>
+            </div>
+
+            <hr>
+            <h6>Custom Attributes <small class="text-muted">add any extra fields (eg: alt phone, emp code)</small></h6>
+            <div id="custom-attrs"></div>
+            <div class="d-flex gap-2 mt-2">
+              <button type="button" class="btn btn-outline-primary btn-sm" id="add-attr">Add Attribute</button>
+              <button type="button" class="btn btn-outline-secondary btn-sm" id="clear-attrs">Clear All</button>
+            </div>
+
+            <button class="btn btn-success mt-3">Add Employee</button>
+          </form>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-lg-5">
+      <div class="card shadow-sm">
+        <div class="card-body text-center">
+          <h5 class="card-title">Company Logo</h5>
+          {% if logo_exists %}
+            <img src="/{{ company.logo_path }}" alt="logo" class="img-fluid mb-3" style="max-height:140px; object-fit:contain;">
+          {% else %}
+            <div class="text-muted mb-3">No logo uploaded yet.</div>
+          {% endif %}
+
+          <form method="post" action="{{ url_for('upload_logo') }}" enctype="multipart/form-data">
+            <div class="mb-3">
+              <input class="form-control" type="file" name="logo" accept="image/*">
+            </div>
+            <button class="btn btn-primary">Upload / Replace Logo</button>
+          </form>
+
+          <hr>
+          <p class="text-muted small mt-3">Hint: For best watermark results use a PNG with transparent background. The app preserves the logo aspect ratio automatically.</p>
+        </div>
+      </div>
+
+      <div class="card mt-3 shadow-sm">
+        <div class="card-body">
+          <h6>Quick tips</h6>
+          <ul class="small">
+            <li>Place Exo2 fonts in <code>static/fonts/</code> to render the PDF with Exo2.</li>
+            <li>Uploaded logo is used for header + watermark and is scaled preserving aspect ratio.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+  // dynamic custom attributes on employee add
+  const customWrapper = document.getElementById('custom-attrs')
+  const addAttrBtn = document.getElementById('add-attr')
+  const clearAttrBtn = document.getElementById('clear-attrs')
+  function addAttrRow(key='',val=''){
+    const id = Date.now() + Math.random().toString(16).slice(2,6)
+    const div = document.createElement('div')
+    div.className = 'row g-2 mb-2 attr-row'
+    div.innerHTML = `
+      <div class="col-5"><input class="form-control" name="attr_key[]" placeholder="Attribute name (e.g., Alt Phone)" value="${key}"></div>
+      <div class="col-5"><input class="form-control" name="attr_value[]" placeholder="Value" value="${val}"></div>
+      <div class="col-2"><button type="button" class="btn btn-danger btn-sm remove-attr">Remove</button></div>
+    `
+    customWrapper.appendChild(div)
+    div.querySelector('.remove-attr').addEventListener('click', ()=> div.remove())
+  }
+  addAttrBtn.addEventListener('click', ()=> addAttrRow())
+  clearAttrBtn.addEventListener('click', ()=> customWrapper.innerHTML = '')
+</script>
+</body>
+</html>

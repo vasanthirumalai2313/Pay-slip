@@ -1,0 +1,35 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>Generate Payslip - {{ employee.name }}</title>
+  <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+  <div class="container">
+    <h2>Generate Payslip for {{ employee.name }} ({{ employee.employee_id }})</h2>
+    <form method="post">
+      <label>Pay Period (e.g. August 2025)</label>
+      <input name="pay_period" value="{{ (now|default('') ) }}"><br>
+
+      <label>Pay Date</label><input name="pay_date" value="{{ "" }}"><br>
+      <label>Paid Days</label><input name="paid_days" value="30"><br>
+      <label>LOP Days</label><input name="lop_days" value="0"><br>
+
+      <h4>Earnings</h4>
+      <label>Basic</label><input name="basic" value="15000"><br>
+      <label>HRA</label><input name="hra" value="2000"><br>
+      <label>Special Pay</label><input name="spl_pay" value="1000"><br>
+      <label>Travel</label><input name="travel" value="3500"><br>
+
+      <h4>Deductions</h4>
+      <label>Income Tax</label><input name="income_tax" value="0"><br>
+      <label>Processing</label><input name="processing" value="100"><br>
+      <label>LOP</label><input name="lop" value="693.54"><br>
+
+      <button type="submit">Generate PDF</button>
+    </form>
+    <p><a href="{{ url_for('index') }}">Back</a></p>
+  </div>
+</body>
+</html>

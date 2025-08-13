@@ -1,0 +1,36 @@
+[
+  {
+    "id": 1,
+    "name": "xyz",
+    "employee_id": "DTM001",
+    "pf": "PF12345",
+    "pan": "ABCDE1234F",
+    "bank": "Demo Bank",
+    "account": "1234567890",
+    "branch": "Chennai",
+    "designation": "Software Engineer",
+    "department": "Product",
+    "email": "xyz@demotm.com",
+    "phone": "+91-9876543210",
+    "custom_attrs": {
+      "Alternate Phone": "+91-9000000000"
+    }
+  },
+  {
+    "id": 2,
+    "name": "testing",
+    "employee_id": "12345",
+    "pf": "083u4048",
+    "pan": "bdjdhen2",
+    "bank": "Demo Bank",
+    "account": "kjdhif",
+    "branch": "",
+    "designation": "lknfgl",
+    "department": "eer",
+    "email": "test@gmail.com",
+    "phone": "0984789426",
+    "custom_attrs": {
+      "joining date": "12/12/2024"
+    }
+  }
+]
